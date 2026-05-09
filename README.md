@@ -5,7 +5,7 @@ from arXiv and OpenReview into the open Research Platform workspace.
 
 ## How it works
 
-The desktop app spawns a tiny HTTP server bound to `127.0.0.1:53117` whenever it's running. The extension's background page `POST`s the active tab's URL to `/import`; the app classifies arxiv vs openreview, runs the same importer the in-app dialog uses, and writes the paper into whichever workspace was last opened (`settings.json::lastRoot`).
+The desktop app spawns a tiny HTTP server bound to `127.0.0.1:53117` whenever it's running. The extension's background page `POST`s the active tab's URL to `/import`; the app classifies arxiv vs openreview, opens the in-app import dialog with the URL prefilled (targeting whichever workspace was last opened — `settings.json::lastRoot`), and brings its window to the front. The actual import only fires when the user clicks **Import** in that dialog — so they get a chance to confirm or tweak (title, authors, etc.) first.
 
 The server binds loopback only — nothing on the network can reach it.
 
@@ -18,7 +18,7 @@ The server binds loopback only — nothing on the network can reach it.
 
 Temporary add-ons are removed when Firefox restarts. For a persistent install you need to package and sign the extension via [addons.mozilla.org](https://addons.mozilla.org) (or use [Firefox Developer Edition / Nightly](https://www.mozilla.org/firefox/developer/) with `xpinstall.signatures.required = false`).
 
-The popup shows the current URL and the workspace it'll be imported into. A system notification reports success, "already in your library", or any error.
+The popup shows the current URL and the workspace it'll be imported into. A system notification confirms the dialog was opened (or surfaces a "no workspace open" / "desktop app unreachable" error). The actual import outcome is shown inside the desktop app once you click **Import**.
 
 ## Endpoints (for debugging)
 

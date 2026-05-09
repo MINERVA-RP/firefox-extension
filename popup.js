@@ -67,9 +67,7 @@ $send.addEventListener('click', async () => {
       return;
     }
     if (resp.ok) {
-      setStatus('Sent to Research Platform.', 'ok');
-    } else if (resp.code === 'already-imported') {
-      setStatus('Already in your library.', 'ok');
+      setStatus('Opened in Research Platform — confirm there.', 'ok');
     } else if (resp.code === 'no-workspace') {
       setStatus('No workspace open in the app.', 'err');
       $send.disabled = false;

@@ -7,6 +7,10 @@
 //   2. Provide a sendImport() helper the popup calls — same code path so the
 //      popup-based flow on unsupported pages goes through one place.
 //
+// The bridge no longer runs the import itself — it opens the in-app import
+// dialog with the URL prefilled and returns immediately. The user clicks
+// Import in the desktop app to actually pull the paper in.
+//
 // Identical logic to the Chrome extension; Firefox MV3 aliases chrome.* so the
 // same code runs in both. Manifest differs (background.scripts vs
 // service_worker, plus browser_specific_settings.gecko).
@@ -59,9 +63,7 @@ function notify(id, title, message) {
 function notifyResult(url, json) {
   const id = `rp-${Date.now()}`;
   if (json.ok) {
-    notify(id, 'Sent to Research Platform', shortenUrl(url));
-  } else if (json.code === 'already-imported') {
-    notify(id, 'Already in your library', shortenUrl(url));
+    notify(id, 'Confirm import in Research Platform', shortenUrl(url));
   } else if (json.code === 'no-workspace') {
     notify(id, 'No workspace open', 'Open a workspace in Research Platform first.');
   } else {
