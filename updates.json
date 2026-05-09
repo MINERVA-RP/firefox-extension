@@ -1,0 +1,12 @@
+{
+  "addons": {
+    "research-platform-quick-import@nenuadrian.com": {
+      "updates": [
+        {
+          "version": "0.1.0",
+          "update_link": "https://minerva.nenuadrian.com/updates/firefox/research-platform-0.1.0.xpi"
+        }
+      ]
+    }
+  }
+}

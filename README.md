@@ -38,9 +38,58 @@ curl -X POST http://127.0.0.1:53117/import \
 - `manifest.json` includes `browser_specific_settings.gecko.id`, required for signing.
 - Everything else (`background.js`, `popup.*`, icons) is identical to `chrome-extension/`. The `chrome.*` namespace is aliased in Firefox MV3, so no code changes are needed.
 
+## Packing & self-hosted updates
+
+The extension is hosted at `https://minerva.nenuadrian.com/updates/firefox/`. Firefox checks `update_url` (`browser_specific_settings.gecko.update_url`) roughly once a day and pulls a new `.xpi` if its version is higher than installed.
+
+### Signing — the catch
+
+Release/Beta Firefox refuses to install any `.xpi` that isn't signed by Mozilla, regardless of `update_url`. Self-hosting only solves *delivery*; you still need a signature. The viable paths:
+
+- **Recommended — unlisted on AMO.** Submit through [addons.mozilla.org](https://addons.mozilla.org/developers/addon/submit/distribution) and pick **"On your own website"**. Mozilla signs the `.xpi` and gives it back to you; you host it. The extension never appears in the AMO catalog.
+- **Developer Edition / Nightly / ESR** with `xpinstall.signatures.required = false` in `about:config`. Fine for personal use, won't work for anyone on stock Firefox.
+- **Enterprise policy** (`ExtensionSettings` / `Extensions.Install`) — install URL pinned via policy, signing requirement bypassed for managed installs.
+
+### Building the `.xpi`
+
+The `.xpi` is just a zip of the extension folder with a `.xpi` extension. Use `web-ext` for the linting it gives you:
+
+```bash
+npm install -g web-ext
+
+# From the firefox-extension/ folder.
+web-ext build --overwrite-dest
+# → web-ext-artifacts/research_platform_quick_import-0.1.0.xpi
+```
+
+Or plain zip:
+
+```bash
+cd firefox-extension
+zip -r ../research-platform-0.1.0.xpi . -x '*.DS_Store' 'README.md' 'updates.json'
+```
+
+### Cutting a release
+
+1. Bump `version` in `manifest.json`.
+2. Build the `.xpi` (above).
+3. Sign it — submit to AMO unlisted via the developer hub, or use `web-ext sign` with API credentials from `https://addons.mozilla.org/developers/addon/api/key/`:
+   ```bash
+   web-ext sign \
+     --api-key="$AMO_JWT_ISSUER" \
+     --api-secret="$AMO_JWT_SECRET" \
+     --channel=unlisted
+   ```
+4. Rename the signed artifact to `research-platform-<version>.xpi`.
+5. Update `updates.json`: append a new entry under `updates` (or replace the array — Firefox picks the highest version it sees) with the new `version` and `update_link`.
+6. Upload both files to `https://minerva.nenuadrian.com/updates/firefox/`. Serve `updates.json` as `application/json` and `.xpi` as `application/x-xpinstall`.
+
+To force an update check now: `about:addons` → gear icon → **Check for Updates**.
+
 ## Files
 
-- `manifest.json` — MV3, action button + popup, host permissions for arxiv/openreview/127.0.0.1, gecko id.
+- `manifest.json` — MV3, action button + popup, host permissions for arxiv/openreview/127.0.0.1, gecko id, `update_url` pointing at the self-hosted manifest.
 - `background.js` — background page. Owns the network call so CORS lives in one place.
 - `popup.html` / `popup.js` — small UI shown on the action click; reports status inline.
+- `updates.json` — Firefox update manifest. Mirror to `https://minerva.nenuadrian.com/updates/firefox/updates.json`.
 - `icons/icon-*.png` — generated from `src-tauri/icons/icon.png` (the canonical app logo, shared with the Chrome build).

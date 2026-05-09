@@ -6,7 +6,8 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "research-platform-quick-import@nenuadrian.com",
-      "strict_min_version": "115.0"
+      "strict_min_version": "115.0",
+      "update_url": "https://minerva.nenuadrian.com/updates/firefox/updates.json"
     }
   },
   "permissions": ["activeTab", "notifications", "scripting"],
