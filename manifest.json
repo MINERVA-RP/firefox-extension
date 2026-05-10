@@ -10,7 +10,7 @@
       "update_url": "https://minerva.nenuadrian.com/updates/firefox/updates.json"
     }
   },
-  "permissions": ["activeTab", "notifications", "scripting"],
+  "permissions": ["activeTab", "notifications"],
   "host_permissions": [
     "*://arxiv.org/*",
     "*://*.arxiv.org/*",
