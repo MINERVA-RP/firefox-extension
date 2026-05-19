@@ -99,11 +99,7 @@ async function runImport(url) {
     notifyResult(url, json);
     return json;
   } catch (e) {
-    notify(
-      'rp-net',
-      'Research Platform not reachable',
-      'Make sure the desktop app is running.',
-    );
+    notify('rp-net', 'Research Platform not reachable', 'Make sure the desktop app is running.');
     return { ok: false, error: String(e) };
   }
 }
