@@ -9,6 +9,8 @@ The desktop app spawns a tiny HTTP server bound to `127.0.0.1:53117` whenever it
 
 The server binds loopback only — nothing on the network can reach it.
 
+**If the app isn't running**, the `POST` fails and the extension falls back to the `research-platform://import?url=…` deep link (opened via a small `launch.html` page). The OS cold-launches the desktop app and routes the same import through it; the app registers this scheme through `tauri-plugin-deep-link`. Firefox may ask permission to open the app the first time.
+
 ## Install (temporary, developer mode)
 
 1. Run the Research Platform desktop app and open a workspace.
@@ -36,7 +38,7 @@ curl -X POST http://127.0.0.1:53117/import \
 
 - `manifest.json` uses `background.scripts` (event page) instead of `background.service_worker`. Firefox MV3 supports both, but the event-page form has wider compatibility back to Firefox 115 ESR.
 - `manifest.json` includes `browser_specific_settings.gecko.id`, required for signing.
-- Everything else (`background.js`, `popup.*`, icons) is identical to `chrome-extension/`. The `chrome.*` namespace is aliased in Firefox MV3, so no code changes are needed.
+- Everything else (`background.js`, `popup.*`, `launch.*`, icons) is identical to `chrome-extension/`. The `chrome.*` namespace is aliased in Firefox MV3, so no code changes are needed.
 
 ## Packing & self-hosted updates
 
@@ -89,7 +91,8 @@ To force an update check now: `about:addons` → gear icon → **Check for Updat
 ## Files
 
 - `manifest.json` — MV3, action button + popup, host permissions for arxiv/openreview/127.0.0.1, gecko id, `update_url` pointing at the self-hosted manifest.
-- `background.js` — background page. Owns the network call so CORS lives in one place.
+- `background.js` — background page. Owns the network call so CORS lives in one place; on bridge failure, opens the deep-link launcher.
 - `popup.html` / `popup.js` — small UI shown on the action click; reports status inline.
+- `launch.html` / `launch.js` — deep-link launcher page, opened when the HTTP bridge is unreachable. Fires `research-platform://import?url=…` to cold-launch the desktop app (auto-attempt plus a manual button for browsers that require a user gesture).
 - `updates.json` — Firefox update manifest. Mirror to `https://minerva.nenuadrian.com/updates/firefox/updates.json`.
 - `icons/icon-*.png` — generated from `src-tauri/icons/icon.png` (the canonical app logo, shared with the Chrome build).

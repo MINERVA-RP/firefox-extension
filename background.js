@@ -88,6 +88,15 @@ chrome.action.onClicked.addListener(async (tab) => {
   await runImport(tab.url);
 });
 
+// The bridge only works while the app is running. When it's unreachable, fall
+// back to the research-platform:// deep link, which cold-launches the app and
+// routes the same import through it. A service worker / background page can't
+// navigate to a custom scheme directly, so we open a small launcher page that
+// fires the link (see launch.js).
+function openLauncher(url) {
+  chrome.tabs.create({ url: chrome.runtime.getURL(`launch.html?u=${encodeURIComponent(url)}`) });
+}
+
 async function runImport(url) {
   const kind = classify(url);
   if (!kind) {
@@ -99,8 +108,11 @@ async function runImport(url) {
     notifyResult(url, json);
     return json;
   } catch (e) {
-    notify('rp-net', 'Research Platform not reachable', 'Make sure the desktop app is running.');
-    return { ok: false, error: String(e) };
+    // Bridge didn't answer — the desktop app probably isn't running. Cold-launch
+    // it via the deep link instead of just reporting an error.
+    openLauncher(url);
+    notify('rp-launch', 'Launching Research Platform', `Opening the app to import ${shortenUrl(url)}`);
+    return { ok: false, code: 'launching', error: String(e) };
   }
 }
 

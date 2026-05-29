@@ -68,6 +68,8 @@ $send.addEventListener('click', async () => {
     }
     if (resp.ok) {
       setStatus('Opened in Research Platform — confirm there.', 'ok');
+    } else if (resp.code === 'launching') {
+      setStatus('Launching Research Platform — confirm there once it opens.', 'ok');
     } else if (resp.code === 'no-workspace') {
       setStatus('No workspace open in the app.', 'err');
       $send.disabled = false;
