@@ -42,9 +42,9 @@ async function init() {
     if (resp.ok && resp.lastRoot) {
       $footer.textContent = `Workspace: ${resp.lastRoot}`;
     } else if (resp.ok) {
-      $footer.textContent = 'No workspace open in Research Platform.';
+      $footer.textContent = 'No workspace open in Minerva.';
     } else {
-      $footer.textContent = 'Research Platform desktop app not running.';
+      $footer.textContent = 'Minerva desktop app not running.';
     }
   });
 
@@ -67,9 +67,9 @@ $send.addEventListener('click', async () => {
       return;
     }
     if (resp.ok) {
-      setStatus('Opened in Research Platform — confirm there.', 'ok');
+      setStatus('Opened in Minerva — confirm there.', 'ok');
     } else if (resp.code === 'launching') {
-      setStatus('Launching Research Platform — confirm there once it opens.', 'ok');
+      setStatus('Launching Minerva — confirm there once it opens.', 'ok');
     } else if (resp.code === 'no-workspace') {
       setStatus('No workspace open in the app.', 'err');
       $send.disabled = false;

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Research Platform — Quick Import",
+  "name": "Minerva — Quick Import",
   "version": "0.1.0",
-  "description": "Send the current arXiv or OpenReview paper to Research Platform with one click.",
+  "description": "Send the current arXiv or OpenReview paper to Minerva with one click.",
   "browser_specific_settings": {
     "gecko": {
       "id": "research-platform-quick-import@nenuadrian.com",
@@ -25,7 +25,7 @@
     "scripts": ["background.js"]
   },
   "action": {
-    "default_title": "Send to Research Platform",
+    "default_title": "Send to Minerva",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png",

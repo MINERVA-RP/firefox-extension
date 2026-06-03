@@ -63,9 +63,9 @@ function notify(id, title, message) {
 function notifyResult(url, json) {
   const id = `rp-${Date.now()}`;
   if (json.ok) {
-    notify(id, 'Confirm import in Research Platform', shortenUrl(url));
+    notify(id, 'Confirm import in Minerva', shortenUrl(url));
   } else if (json.code === 'no-workspace') {
-    notify(id, 'No workspace open', 'Open a workspace in Research Platform first.');
+    notify(id, 'No workspace open', 'Open a workspace in Minerva first.');
   } else {
     notify(id, 'Import failed', json.error || 'Unknown error');
   }
@@ -111,7 +111,7 @@ async function runImport(url) {
     // Bridge didn't answer — the desktop app probably isn't running. Cold-launch
     // it via the deep link instead of just reporting an error.
     openLauncher(url);
-    notify('rp-launch', 'Launching Research Platform', `Opening the app to import ${shortenUrl(url)}`);
+    notify('rp-launch', 'Launching Minerva', `Opening the app to import ${shortenUrl(url)}`);
     return { ok: false, code: 'launching', error: String(e) };
   }
 }

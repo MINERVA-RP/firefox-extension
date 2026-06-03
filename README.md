@@ -1,7 +1,7 @@
-# Research Platform — Quick Import (Firefox extension)
+# Minerva — Quick Import (Firefox extension)
 
 Firefox port of the Chrome extension. Identical behavior — one-click import
-from arXiv and OpenReview into the open Research Platform workspace.
+from arXiv and OpenReview into the open Minerva workspace.
 
 ## How it works
 
@@ -13,7 +13,7 @@ The server binds loopback only — nothing on the network can reach it.
 
 ## Install (temporary, developer mode)
 
-1. Run the Research Platform desktop app and open a workspace.
+1. Run the Minerva desktop app and open a workspace.
 2. In Firefox, visit `about:debugging#/runtime/this-firefox`.
 3. Click **Load Temporary Add-on…** and pick this folder's `manifest.json`.
 4. Pin the extension. Visit an arxiv abstract page or OpenReview forum and click the icon.
