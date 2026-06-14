@@ -42,7 +42,7 @@ curl -X POST http://127.0.0.1:53117/import \
 
 ## Packing & self-hosted updates
 
-The extension is hosted at `https://aboutminerva.com/updates/firefox/`. Firefox checks `update_url` (`browser_specific_settings.gecko.update_url`) roughly once a day and pulls a new `.xpi` if its version is higher than installed.
+The extension is hosted at `https://updates.aboutminerva.com/updates/firefox/`. Firefox checks `update_url` (`browser_specific_settings.gecko.update_url`) roughly once a day and pulls a new `.xpi` if its version is higher than installed.
 
 ### Signing — the catch
 
@@ -83,8 +83,8 @@ zip -r ../research-platform-0.1.0.xpi . -x '*.DS_Store' 'README.md' 'updates.jso
      --channel=unlisted
    ```
 4. Rename the signed artifact to `research-platform-<version>.xpi`.
-5. Update `updates.json`: append a new entry under `updates` (or replace the array — Firefox picks the highest version it sees) with the new `version` and `update_link`.
-6. Upload both files to `https://aboutminerva.com/updates/firefox/`. Serve `updates.json` as `application/json` and `.xpi` as `application/x-xpinstall`.
+5. Update `updates.json`: append a new entry under `updates` (or replace the array — Firefox picks the highest version it sees) with the new `version` and `update_link` (`https://updates.aboutminerva.com/updates/firefox/research-platform-<version>.xpi`).
+6. Deploy both files with `npm run deploy:firefox` (from the repo root). It reads the SFTP target from `.env` (see [`.env.example`](../.env.example)), uploads the signed `.xpi` to `<DEPLOY_REMOTE_DIR>/updates/firefox/research-platform-<version>.xpi` and the local `updates.json` alongside it, and sanity-checks that `updates.json` lists the manifest version. Pass the signed artifact explicitly with `npm run deploy:firefox -- path/to/signed.xpi`, or preview with `--dry-run`. (Manual alternative: upload both files to `https://updates.aboutminerva.com/updates/firefox/` yourself.) The host must serve `updates.json` as `application/json` and `.xpi` as `application/x-xpinstall`.
 
 To force an update check now: `about:addons` → gear icon → **Check for Updates**.
 
@@ -94,5 +94,5 @@ To force an update check now: `about:addons` → gear icon → **Check for Updat
 - `background.js` — background page. Owns the network call so CORS lives in one place; on bridge failure, opens the deep-link launcher.
 - `popup.html` / `popup.js` — small UI shown on the action click; reports status inline.
 - `launch.html` / `launch.js` — deep-link launcher page, opened when the HTTP bridge is unreachable. Fires `research-platform://import?url=…` to cold-launch the desktop app (auto-attempt plus a manual button for browsers that require a user gesture).
-- `updates.json` — Firefox update manifest. Mirror to `https://aboutminerva.com/updates/firefox/updates.json`.
+- `updates.json` — Firefox update manifest. Mirror to `https://updates.aboutminerva.com/updates/firefox/updates.json`.
 - `icons/icon-*.png` — generated from `src-tauri/icons/icon.png` (the canonical app logo, shared with the Chrome build).
