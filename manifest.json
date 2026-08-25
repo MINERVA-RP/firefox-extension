@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Minerva — Quick Import",
   "version": "0.1.0",
-  "description": "Send the current arXiv or OpenReview paper to Minerva with one click.",
+  "description": "Send the current arXiv, OpenReview, or PMLR paper to Minerva with one click.",
   "browser_specific_settings": {
     "gecko": {
       "id": "research-platform-quick-import@nenuadrian.com",
@@ -19,6 +19,7 @@
     "*://*.arxiv.org/*",
     "*://openreview.net/*",
     "*://*.openreview.net/*",
+    "*://proceedings.mlr.press/*",
     "http://127.0.0.1:53117/*"
   ],
   "background": {
