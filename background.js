@@ -105,7 +105,11 @@ function openLauncher(url) {
 async function runImport(url) {
   const kind = classify(url);
   if (!kind) {
-    notify('rp-bad', 'Unsupported page', 'Open arxiv.org, openreview.net, or proceedings.mlr.press first.');
+    notify(
+      'rp-bad',
+      'Unsupported page',
+      'Open arxiv.org, openreview.net, or proceedings.mlr.press first.',
+    );
     return { ok: false, error: 'unsupported page' };
   }
   try {
