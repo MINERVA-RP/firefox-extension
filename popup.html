@@ -59,6 +59,16 @@
       .status.err {
         color: #c62828;
       }
+      .update {
+        display: none;
+        margin-top: 10px;
+        padding: 8px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        background: rgba(57, 96, 213, 0.12);
+      }
+      .update.show { display: block; }
+      .update a { color: inherit; font-weight: 600; }
       .footer {
         margin-top: 10px;
         font-size: 11px;
@@ -72,6 +82,7 @@
     <div class="url" id="url">…</div>
     <button id="send" type="button" disabled>Send</button>
     <div class="status" id="status"></div>
+    <div class="update" id="update"></div>
     <div class="footer" id="footer"></div>
     <script src="popup.js"></script>
   </body>

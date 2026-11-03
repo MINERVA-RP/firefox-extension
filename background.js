@@ -125,12 +125,62 @@ async function runImport(url) {
   }
 }
 
+// Updates. Installed from a downloaded zip rather than a store, the extension
+// gets no updates from the browser, so it reads aboutminerva.com's list of
+// current extension builds (written by research-platform's
+// `npm run extensions:site`) when the browser starts, when it is installed and
+// whenever the popup opens. A newer build badges the icon, and the popup links
+// to the download page. Nothing about the user is sent.
+const LATEST_URL = 'https://aboutminerva.com/extensions/latest.json';
+const CHANNEL = 'firefox';
+
+function isNewer(a, b) {
+  const pa = String(a)
+    .split('.')
+    .map((n) => parseInt(n, 10) || 0);
+  const pb = String(b)
+    .split('.')
+    .map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] || 0) - (pb[i] || 0);
+    if (d !== 0) return d > 0;
+  }
+  return false;
+}
+
+async function checkForUpdate() {
+  const current = chrome.runtime.getManifest().version;
+  try {
+    const r = await fetch(LATEST_URL, { cache: 'no-store' });
+    if (!r.ok) return { current };
+    const build = (await r.json())[CHANNEL];
+    const available = build && isNewer(build.version, current) ? build : null;
+    await chrome.action.setBadgeText({ text: available ? '↑' : '' });
+    if (available) {
+      await chrome.action.setBadgeBackgroundColor({ color: '#3960d5' });
+      await chrome.action.setTitle({
+        title: `Send to Minerva (version ${available.version} is available)`,
+      });
+    }
+    return { current, available };
+  } catch {
+    return { current };
+  }
+}
+
+chrome.runtime.onStartup.addListener(checkForUpdate);
+chrome.runtime.onInstalled.addListener(checkForUpdate);
+
 // Bridge for popup.js — keep the network call inside the background page so
 // CORS and host_permissions live in one place.
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg?.type === 'rp-import') {
     runImport(msg.url).then(sendResponse);
     return true; // async response
+  }
+  if (msg?.type === 'rp-update') {
+    checkForUpdate().then(sendResponse);
+    return true;
   }
   if (msg?.type === 'rp-status') {
     checkStatus()

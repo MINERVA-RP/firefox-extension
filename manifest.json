@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Minerva — Quick Import",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Send the current arXiv, OpenReview, or PMLR paper to Minerva with one click.",
   "browser_specific_settings": {
     "gecko": {

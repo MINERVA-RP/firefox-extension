@@ -53,6 +53,19 @@ async function init() {
     }
   });
 
+  // A newer build on aboutminerva.com: say so, with the link to get it.
+  chrome.runtime.sendMessage({ type: 'rp-update' }, (resp) => {
+    if (!resp?.available) return;
+    const $update = document.getElementById('update');
+    const link = document.createElement('a');
+    link.href = 'https://aboutminerva.com/download#install-extensions';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = `Get version ${resp.available.version}`;
+    $update.append(`Minerva Quick Import ${resp.current} is out of date. `, link);
+    $update.classList.add('show');
+  });
+
   if (!kind) {
     setStatus('Open arxiv.org, openreview.net, or proceedings.mlr.press to import.', 'err');
     return;
