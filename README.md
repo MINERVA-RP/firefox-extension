@@ -38,7 +38,9 @@ curl -X POST http://127.0.0.1:53117/import \
 
 - `manifest.json` uses `background.scripts` (event page) instead of `background.service_worker`. Firefox MV3 supports both, but the event-page form has wider compatibility back to Firefox 115 ESR.
 - `manifest.json` includes `browser_specific_settings.gecko.id`, required for signing.
-- Everything else (`background.js`, `popup.*`, `launch.*`, icons) is identical to `chrome-extension/`. The `chrome.*` namespace is aliased in Firefox MV3, so no code changes are needed.
+- The import code (`background.js`, `popup.*`, `launch.*`, icons) is the same as in `chrome-extension/`. The `chrome.*` namespace is aliased in Firefox MV3, so no code changes are needed.
+- There's no PDF dark mode. The Chrome build adds it in `chrome-extension/pdf-dark/`, with its own lines in `background.js`, `popup.html` and `manifest.json`. Firefox shows PDFs in its built-in pdf.js viewer, which doesn't run extension content scripts, so the port has nothing to hook into. Copy the import changes across by hand, not the whole files.
+- Updates work differently. The Chrome build has `updates.js`, which reloads the extension from the folder the desktop app keeps, and its popup shows that. This build keeps the version-list check in `background.js`, plus the signed `update_url` described below.
 
 ## Packing & self-hosted updates
 
