@@ -100,3 +100,7 @@ To force an update check now: `about:addons` → gear icon → **Check for Updat
 - `launch.html` / `launch.js` — deep-link launcher page, opened when the HTTP bridge is unreachable. Fires `research-platform://import?url=…` to cold-launch the desktop app (auto-attempt plus a manual button for browsers that require a user gesture).
 - `updates.json` — Firefox update manifest. Mirror to `https://updates.aboutminerva.com/updates/firefox/updates.json`.
 - `icons/icon-*.png` — generated from the app's logo (`src-tauri/icons/icon.png` in its repository), like the Chrome build's.
+
+## License
+
+[Apache License 2.0](LICENSE). You may use, change and share this code, also commercially, as long as copies keep the copyright notice and the credit in [NOTICE](NOTICE).
