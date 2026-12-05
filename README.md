@@ -3,6 +3,8 @@
 Firefox port of the Chrome extension. Identical behavior — one-click import
 from arXiv and OpenReview into the open Minerva workspace.
 
+The Minerva desktop app checks this repository out at `firefox-extension/`, and builds and packages the extension from there.
+
 ## How it works
 
 The desktop app spawns a tiny HTTP server bound to `127.0.0.1:53117` whenever it's running. The extension's background page `POST`s the active tab's URL to `/import`; the app classifies arxiv vs openreview, opens the in-app import dialog with the URL prefilled (targeting whichever workspace was last opened — `settings.json::lastRoot`), and brings its window to the front. The actual import only fires when the user clicks **Import** in that dialog — so they get a chance to confirm or tweak (title, authors, etc.) first.
@@ -38,8 +40,8 @@ curl -X POST http://127.0.0.1:53117/import \
 
 - `manifest.json` uses `background.scripts` (event page) instead of `background.service_worker`. Firefox MV3 supports both, but the event-page form has wider compatibility back to Firefox 115 ESR.
 - `manifest.json` includes `browser_specific_settings.gecko.id`, required for signing.
-- The import code (`background.js`, `popup.*`, `launch.*`, icons) is the same as in `chrome-extension/`. The `chrome.*` namespace is aliased in Firefox MV3, so no code changes are needed.
-- There's no PDF dark mode. The Chrome build adds it in `chrome-extension/pdf-dark/`, with its own lines in `background.js`, `popup.html` and `manifest.json`. Firefox shows PDFs in its built-in pdf.js viewer, which doesn't run extension content scripts, so the port has nothing to hook into. Copy the import changes across by hand, not the whole files.
+- The import code (`background.js`, `popup.*`, `launch.*`, icons) is the same as in the [Chrome extension](https://github.com/MINERVA-RP/chrome-extension). The `chrome.*` namespace is aliased in Firefox MV3, so no code changes are needed.
+- There's no PDF dark mode. The Chrome build adds it in its `pdf-dark/` folder, with its own lines in `background.js`, `popup.html` and `manifest.json`. Firefox shows PDFs in its built-in pdf.js viewer, which doesn't run extension content scripts, so the port has nothing to hook into. Copy the import changes across by hand, not the whole files.
 - Updates work differently. The Chrome build has `updates.js`, which reloads the extension from the folder the desktop app keeps, and its popup shows that. This build keeps the version-list check in `background.js`, plus the signed `update_url` described below.
 
 ## Packing & self-hosted updates
@@ -86,7 +88,7 @@ zip -r ../research-platform-0.1.0.xpi . -x '*.DS_Store' 'README.md' 'updates.jso
    ```
 4. Rename the signed artifact to `research-platform-<version>.xpi`.
 5. Update `updates.json`: append a new entry under `updates` (or replace the array — Firefox picks the highest version it sees) with the new `version` and `update_link` (`https://updates.aboutminerva.com/updates/firefox/research-platform-<version>.xpi`).
-6. Deploy both files with `npm run deploy:firefox` (from the repo root). It reads the SFTP target from `.env` (see [`.env.example`](../.env.example)), uploads the signed `.xpi` to `<DEPLOY_REMOTE_DIR>/updates/firefox/research-platform-<version>.xpi` and the local `updates.json` alongside it, and sanity-checks that `updates.json` lists the manifest version. Pass the signed artifact explicitly with `npm run deploy:firefox -- path/to/signed.xpi`, or preview with `--dry-run`. (Manual alternative: upload both files to `https://updates.aboutminerva.com/updates/firefox/` yourself.) The host must serve `updates.json` as `application/json` and `.xpi` as `application/x-xpinstall`.
+6. Deploy both files with `npm run deploy:firefox` in the app's repository. It reads the SFTP target from that repository's `.env` (see its `.env.example`), uploads the signed `.xpi` to `<DEPLOY_REMOTE_DIR>/updates/firefox/research-platform-<version>.xpi` and the local `updates.json` alongside it, and sanity-checks that `updates.json` lists the manifest version. Pass the signed artifact explicitly with `npm run deploy:firefox -- path/to/signed.xpi`, or preview with `--dry-run`. (Manual alternative: upload both files to `https://updates.aboutminerva.com/updates/firefox/` yourself.) The host must serve `updates.json` as `application/json` and `.xpi` as `application/x-xpinstall`.
 
 To force an update check now: `about:addons` → gear icon → **Check for Updates**.
 
@@ -97,4 +99,4 @@ To force an update check now: `about:addons` → gear icon → **Check for Updat
 - `popup.html` / `popup.js` — small UI shown on the action click; reports status inline.
 - `launch.html` / `launch.js` — deep-link launcher page, opened when the HTTP bridge is unreachable. Fires `research-platform://import?url=…` to cold-launch the desktop app (auto-attempt plus a manual button for browsers that require a user gesture).
 - `updates.json` — Firefox update manifest. Mirror to `https://updates.aboutminerva.com/updates/firefox/updates.json`.
-- `icons/icon-*.png` — generated from `src-tauri/icons/icon.png` (the canonical app logo, shared with the Chrome build).
+- `icons/icon-*.png` — generated from the app's logo (`src-tauri/icons/icon.png` in its repository), like the Chrome build's.
